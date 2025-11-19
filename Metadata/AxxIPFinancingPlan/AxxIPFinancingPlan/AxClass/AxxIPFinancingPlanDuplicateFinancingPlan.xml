@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>AxxIPFinancingPlanDuplicateFinancingPlan</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+internal final class AxxIPFinancingPlanDuplicateFinancingPlan
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    public static void main(Args _args)
+    {
+        AxxIPFinancingPlanDuplicateFinancingPlan duplicateFinancingPlan = new AxxIPFinancingPlanDuplicateFinancingPlan();
+        Dialog dialog = new Dialog(strFmt("@AxxIPFinancingPlan:AxxIPFP_028"));
+
+        DialogField NameField = dialog.addField(extendedTypeStr(Name), strFmt("@AxxIPFinancingPlan:AxxIPFP_031"));
+        DialogField PaymentMethodField = dialog.addField(extendedTypeStr(RetailTenderTypeId), strFmt("@AxxIPFinancingPlan:AxxIPFP_010"));
+
+        if (dialog.run())
+        {
+            duplicateFinancingPlan.duplicateFinancingPlan(_args.record(), NameField.value(), PaymentMethodField.value());
+        }
+        
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlan</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlan(AxxIPFinancingPlanTable axxIPFinancingPlan, Name newFinancingPlanName, RetailTenderTypeId newPaymentMethod)
+    {
+        try
+        {
+            AxxIPFinancingPlanId axxIPFinancingPlanId = axxIPFinancingPlan.FinancingPlanId;
+            AxxIPFinancingPlanTable financingPlanTable;
+
+            select firstonly financingPlanTable
+                where financingPlanTable.FinancingPlanId == axxIPFinancingPlanId;
+
+            if (financingPlanTable)
+            {
+                ttsbegin;
+                AxxIPFinancingPlanId newFinancingPlanId = this.getNextFinancingPlanId();
+                this.duplicateFinancingPlanHeader(axxIPFinancingPlanId, newFinancingPlanId, newFinancingPlanName, newPaymentMethod);
+                this.duplicateFinancingPlanCreditCard(axxIPFinancingPlanId, newFinancingPlanId);
+                this.duplicateFinancingPlanInterest(axxIPFinancingPlanId, newFinancingPlanId);
+                this.duplicateFinancingPlanProduct(axxIPFinancingPlanId, newFinancingPlanId);
+                this.duplicateFinancingPlanPriceDiscGroup(axxIPFinancingPlanId, newFinancingPlanId);
+                info(strFmt("@AxxIPFinancingPlan:AxxIPFP_029"));  
+                ttscommit;
+            }
+            
+        }
+        catch (Exception::Error)
+        {
+            throw error(strFmt("@AxxIPFinancingPlan:AxxIPFP_030"));
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlanHeader</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlanHeader(AxxIPFinancingPlanId axxIPFinancingPlanId, AxxIPFinancingPlanId newAxxIPFInancingPlanId, Name newFinancingPlanName, RetailTenderTypeId newPaymentMethod)
+    {
+        AxxIPFinancingPlanTable financingPlanTableFrom;
+        AxxIPFinancingPlanTable financingPlanTableTo;
+
+        insert_recordset financingPlanTableTo (FinancingPlanId, Name, TenderTypeId, FinancingPlanType, ValidFrom, ValidTo, MarkupCode, DateValidationType)
+            select newAxxIPFInancingPlanId, newFinancingPlanName, newPaymentMethod, FinancingPlanType, ValidFrom, ValidTo, MarkupCode, DateValidationType
+            from financingPlanTableFrom
+            where financingPlanTableFrom.FinancingPlanId == axxIPFinancingPlanId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlanCreditCard</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlanCreditCard(AxxIPFinancingPlanId axxIPFinancingPlanId, AxxIPFinancingPlanId newAxxIPFInancingPlanId)
+    {
+        AxxIPFinancingPlanCreditCard creditCardTableFrom;
+        AxxIPFinancingPlanCreditCard creditCardTableTo;
+        
+        insert_recordset creditCardTableTo (FinancingPlanId, CreditCardTypeId)
+            select newAxxIPFInancingPlanId, CreditCardTypeId
+            from creditCardTableFrom
+            where creditCardTableFrom.FinancingPlanId == axxIPFinancingPlanId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlanInterest</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlanInterest(AxxIPFinancingPlanId axxIPFinancingPlanId, AxxIPFinancingPlanId newAxxIPFInancingPlanId)
+    {
+        AxxIPFinancingPlanInterest interestTableFrom;
+        AxxIPFinancingPlanInterest interestTableTo;
+
+        insert_recordset interestTableTo (FinancingPlanId, FeeNum, Coefficient)
+            select newAxxIPFInancingPlanId, FeeNum, Coefficient
+            from interestTableFrom
+            where interestTableFrom.FinancingPlanId == axxIPFinancingPlanId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlanProduct</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlanProduct(AxxIPFinancingPlanId axxIPFinancingPlanId, AxxIPFinancingPlanId newAxxIPFInancingPlanId)
+    {
+        AxxIPFinancingPlanProduct productTableFrom;
+        AxxIPFinancingPlanProduct productTableTo;
+
+        insert_recordset productTableTo (FinancingPlanId, Description, Exclude, RetailGroupMemberLine )
+            select newAxxIPFInancingPlanId, Description, Exclude, RetailGroupMemberLine
+            from productTableFrom
+            where productTableFrom.FinancingPlanId == axxIPFinancingPlanId;  
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>duplicateFinancingPlanPriceDiscGroup</Name>
+				<Source><![CDATA[
+    public void duplicateFinancingPlanPriceDiscGroup(AxxIPFinancingPlanId axxIPFinancingPlanId, AxxIPFinancingPlanId newAxxIPFInancingPlanId)
+    {
+        AxxIPFinancingPlanPriceDiscGroup priceDiscGroupTableFrom;
+        AxxIPFinancingPlanPriceDiscGroup priceDiscGroupTableTo;
+
+        insert_recordset priceDiscGroupTableTo (FinancingPlanId, PriceDiscGroup)
+            select newAxxIPFInancingPlanId, PriceDiscGroup
+            from priceDiscGroupTableFrom
+            where priceDiscGroupTableFrom.FinancingPlanId == axxIPFinancingPlanId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getNextFinancingPlanId</Name>
+				<Source><![CDATA[
+    private AxxIPFinancingPlanId getNextFinancingPlanId()
+    {
+        NumberSeq numSeq = NumberSeq::newGetNumFromCode(RetailParameters::find().AxxIPFinancingPlanNumSeqCode); //Busca el número de secuencia usando el código de secuencia definido en la tabla RetailParameters
+        AxxIPFinancingPlanId axxIPFInancingPlanId = numSeq.num();
+        numSeq.used();
+
+        return axxIPFInancingPlanId;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>
