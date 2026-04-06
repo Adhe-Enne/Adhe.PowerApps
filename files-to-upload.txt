@@ -1,0 +1,9 @@
+# files-to-upload (PR compare) generated: 2025-11-19 15:00:01Z
+# repository root: C:/Workspace/Adhe.PowerApps
+# source_branch: develop (remote: origin/develop)
+# target_branch: main (remote: origin/main)
+# candidates_total: 0
+# filter_pattern: (AxClass|AxTable|AxForm|AxQuery|AxView)
+
+# No matching files found between origin/main and origin/develop
+# No matching files found between origin/main and origin/develop
